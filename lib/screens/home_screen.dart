@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/task.dart';
 import '../services/task_storage.dart';
+import '../services/reminders.dart';
 import '../theme.dart';
 import 'add_task_screen.dart';
 import 'detail_screen.dart';
@@ -55,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
       tasks = saved ?? _sampleTasks();
       isLoading = false;
     });
+    Reminders.sync(tasks); // ຕັ້ງແຈ້ງເຕືອນຄືນທຸກເທື່ອທີ່ເປີດແອັບ
   }
 
   List<Task> _sampleTasks() => [

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/home_screen.dart';
+import 'services/reminders.dart';
 import 'theme.dart';
 
 // ຈຸດເລີ່ມຕົ້ນຂອງແອັບ
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await loadThemeMode(); // ອ່ານໂໝດແຈ້ງ/ມືດ ທີ່ເຄີຍເລືອກ
+  await Reminders.init(); // ຕັ້ງຄ່າແຈ້ງເຕືອນ ແລະ ຂໍອະນຸຍາດ
   runApp(const TodoApp());
 }
 

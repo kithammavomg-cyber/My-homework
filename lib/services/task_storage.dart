@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/task.dart';
+import 'reminders.dart';
 
 /// ບັນທຶກ ແລະ ອ່ານລາຍການວຽກ ລົງໃນເຄື່ອງ (shared_preferences)
 /// ເຮັດໃຫ້ປິດແອັບແລ້ວເປີດໃໝ່ ວຽກຍັງຢູ່ຄືເກົ່າ
@@ -31,5 +32,6 @@ class TaskStorage {
       _key,
       jsonEncode(tasks.map((t) => t.toJson()).toList()),
     );
+    await Reminders.sync(tasks); // ຕັ້ງແຈ້ງເຕືອນໃໝ່ຕາມວຽກລ່າສຸດ
   }
 }
