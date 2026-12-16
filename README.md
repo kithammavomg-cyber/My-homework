@@ -16,6 +16,12 @@
 2. ພຣະ ອານຸລັກ ສີປະເສີດ
 3. ພຣະ ກິ ທຳມະວົງ
 
+**ວິດີໂອນຳສະເໜີ (4:07 ນາທີ):** [ເປີດວິດີໂອ](docs/my-homework-video.mp4)
+
+<a href="docs/my-homework-video.mp4"><img src="docs/video-cover.jpg" alt="ວິດີໂອນຳສະເໜີແອັບ My homework" width="220"></a>
+
+<sub>ສຽງພິມແປ້ນໃນວິດີໂອ: "hacking_phone_booth.wav" ໂດຍ rdaly95, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, <a href="https://freesound.org/people/rdaly95/sounds/387162">freesound.org</a></sub>
+
 | ໜ້າຫຼັກ | ເພີ່ມວຽກ | ລາຍລະອຽດ | ສະຖິຕິ | ໂໝດມືດ |
 |---|---|---|---|---|
 | ![ໜ້າຫຼັກ](docs/screens/home.jpg) | ![ເພີ່ມວຽກ](docs/screens/form.jpg) | ![ລາຍລະອຽດ](docs/screens/detail.jpg) | ![ສະຖິຕິ](docs/screens/stats.jpg) | ![ໂໝດມືດ](docs/screens/dark.jpg) |
