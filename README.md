@@ -16,9 +16,9 @@
 2. ພຣະ ອານຸລັກ ສີປະເສີດ
 3. ພຣະ ກິ ທຳມະວົງ
 
-**ວິດີໂອນຳສະເໜີ (4:07 ນາທີ):** [ເປີດວິດີໂອ](docs/my-homework-video.mp4)
+**ວິດີໂອນຳສະເໜີ (4:07 ນາທີ):** [ດາວໂຫຼດວິດີໂອ (38 MB)](https://github.com/kithammavomg-cyber/My-homework/raw/main/docs/my-homework-video.mp4)
 
-<a href="docs/my-homework-video.mp4"><img src="docs/video-cover.jpg" alt="ວິດີໂອນຳສະເໜີແອັບ My homework" width="220"></a>
+<a href="https://github.com/kithammavomg-cyber/My-homework/raw/main/docs/my-homework-video.mp4"><img src="docs/video-cover.jpg" alt="ວິດີໂອນຳສະເໜີແອັບ My homework" width="220"></a>
 
 <sub>ສຽງພິມແປ້ນໃນວິດີໂອ: "hacking_phone_booth.wav" ໂດຍ rdaly95, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, <a href="https://freesound.org/people/rdaly95/sounds/387162">freesound.org</a></sub>
 
