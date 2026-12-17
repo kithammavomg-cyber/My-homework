@@ -16,6 +16,13 @@
 2. ພຣະ ອານຸລັກ ສີປະເສີດ
 3. ພຣະ ກິ ທຳມະວົງ
 
+**ຕິດຕັ້ງແອັບໃນໂທລະສັບ:** [ດາວໂຫຼດ My homework 1.1.0 (APK, 20 MB)](https://github.com/kithammavomg-cyber/My-homework/raw/main/download/my-homework-1.1.0.apk)
+
+1. ເປີດລິ້ງໃນໂທລະສັບ Android (64-bit) ແລ້ວລໍຖ້າດາວໂຫຼດ
+2. ກົດເປີດໄຟລ໌ `my-homework-1.1.0.apk`
+3. ຖ້າໂທລະສັບຖາມ ໃຫ້ອະນຸຍາດຕິດຕັ້ງແອັບຈາກແຫຼ່ງນີ້ ແລ້ວກົດ ຕິດຕັ້ງ (Install)
+4. ເປີດແອັບ ແລະ ອະນຸຍາດການແຈ້ງເຕືອນ
+
 **ວິດີໂອນຳສະເໜີ (4:07 ນາທີ):** [ດາວໂຫຼດວິດີໂອ (38 MB)](https://github.com/kithammavomg-cyber/My-homework/raw/main/docs/my-homework-video.mp4)
 
 <a href="https://github.com/kithammavomg-cyber/My-homework/raw/main/docs/my-homework-video.mp4"><img src="docs/video-cover.jpg" alt="ວິດີໂອນຳສະເໜີແອັບ My homework" width="220"></a>
