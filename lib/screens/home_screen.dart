@@ -619,7 +619,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           vertical: 10,
                           horizontal: 4,
                         ),
-                        // Row: Checkbox + ຊື່ວຽກ + ກຳນົດສົ່ງ
+                        // Row: Checkbox + ຊື່ວຽກ + ກຳນົດເວລາ
                         child: Row(
                           children: [
                             Checkbox(

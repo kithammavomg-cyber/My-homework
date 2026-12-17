@@ -30,7 +30,7 @@ const List<String> subjects = [
   'ອື່ນໆ',
 ];
 
-/// ອ່ານກຳນົດສົ່ງ "15/12/2026 17:00" → DateTime (ອ່ານບໍ່ໄດ້ → null)
+/// ອ່ານກຳນົດເວລາ "15/12/2026 17:00" → DateTime (ອ່ານບໍ່ໄດ້ → null)
 /// ຖ້າບໍ່ໃສ່ເວລາ ຖືວ່າສົ່ງໄດ້ຮອດທ້າຍມື້ (23:59)
 DateTime? parseDue(String text) {
   final m = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$')
@@ -55,7 +55,7 @@ String formatDue(DateTime t) {
 class Task {
   String title; // ຊື່ວຽກ
   String description; // ລາຍລະອຽດ
-  String dueDate; // ກຳນົດສົ່ງ ເຊັ່ນ 15/12/2026 17:00 (ບໍ່ໃສ່ເວລາກໍໄດ້)
+  String dueDate; // ກຳນົດເວລາ ເຊັ່ນ 15/12/2026 17:00 (ບໍ່ໃສ່ເວລາກໍໄດ້)
   bool isDone; // ເຮັດແລ້ວ ຫຼື ຍັງ
   String subject; // ວຽກທີ່ຕ້ອງເຮັດ ເຊັ່ນ ຄະນິດສາດ, ກິນຢາ
   Priority priority; // ຄວາມສຳຄັນ

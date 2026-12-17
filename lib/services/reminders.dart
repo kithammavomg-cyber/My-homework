@@ -26,7 +26,7 @@ class Reminders {
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
       'due_reminders', // id ຂອງຊ່ອງແຈ້ງເຕືອນ
-      'ເຕືອນກຳນົດສົ່ງວຽກ', // ຊື່ທີ່ເຫັນໃນການຕັ້ງຄ່າໂທລະສັບ
+      'ເຕືອນກຳນົດເວລາຂອງວຽກ', // ຊື່ທີ່ເຫັນໃນການຕັ້ງຄ່າໂທລະສັບ
       channelDescription: 'ເຕືອນກ່ອນຮອດມື້ສົ່ງວຽກ',
       importance: Importance.high,
       priority: Priority.high,

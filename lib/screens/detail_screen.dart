@@ -159,7 +159,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     const Divider(height: 28),
                     _infoRow(
                       Icons.event,
-                      task.isVisit ? 'ເວລານັດ' : 'ກຳນົດສົ່ງ',
+                      task.isVisit ? 'ເວລານັດ' : 'ກຳນົດເວລາ',
                       task.dueDate.isEmpty ? 'ບໍ່ໄດ້ກຳນົດ' : task.dueDate,
                     ),
                   ],

@@ -177,7 +177,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              _label(Icons.event, isVisit ? 'ວັນທີ ແລະ ເວລານັດ' : 'ກຳນົດສົ່ງ'),
+              _label(Icons.event, isVisit ? 'ວັນທີ ແລະ ເວລານັດ' : 'ກຳນົດເວລາ'),
               // Row: ຊ່ອງວັນທີ + ຊ່ອງເວລາ
               Row(
                 children: [

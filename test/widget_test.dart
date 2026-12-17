@@ -161,7 +161,7 @@ void main() {
       hasLength(2),
     );
 
-    // ກຳນົດສົ່ງເຊົ້າ → ເທື່ອທີ 2 ເຕືອນແລງກ່ອນ
+    // ກຳນົດເວລາເຊົ້າ → ເທື່ອທີ 2 ເຕືອນແລງກ່ອນ
     task.dueDate = '01/01/2027 06:30';
     expect(Reminders.plansFor(task, now: now).map((p) => p.$1), [
       DateTime(2026, 12, 31, 8),
