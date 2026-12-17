@@ -1,46 +1,104 @@
 <!DOCTYPE html>
-<html>
+<html lang="lo">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- flutter build ຈະໃສ່ທີ່ຢູ່ຈາກ --base-href ໃຫ້ບ່ອນນີ້ -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="ວຽກຂອງຂ້ອຍ: ແອັບຈົດວຽກບ້ານ ແລະ ນັດໝາຍ ພາສາລາວ">
+  <meta name="theme-color" content="#2E7D32">
 
-  <!-- iOS meta tags & icons -->
+  <!-- ສຳລັບ iPhone: ເປີດເຕັມຈໍເມື່ອເພີ່ມໃສ່ໜ້າຈໍຫຼັກ -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="My homework">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-maskable-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>My homework</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+  <title>My homework</title>
+
+  <style>
+    @font-face {
+      font-family: Phetsarath;
+      src: url("assets/assets/fonts/PhetsarathOT.ttf");
+      font-display: swap;
+    }
+    #loading, #guide {
+      position: fixed; inset: 0; box-sizing: border-box;
+      font-family: Phetsarath, "Lao Sangam MN", sans-serif;
+      background: #F4FAF4; color: #1B2A1E;
+    }
+    #loading {
+      z-index: 10; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      background: #2E7D32; color: #fff; font-size: 18px;
+    }
+    #loading img { width: 96px; height: 96px; border-radius: 22px; }
+    #guide {
+      z-index: 20; overflow-y: auto; line-height: 1.7; font-size: 17px;
+      padding: max(32px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+    }
+    #guide[hidden] { display: none; }
+    #guide .in { max-width: 420px; margin: 0 auto; }
+    #guide img { width: 76px; height: 76px; border-radius: 18px; display: block; }
+    #guide h1 { font-size: 25px; line-height: 1.5; margin: 16px 0 4px; color: #1B4D20; }
+    #guide p { margin: 0 0 16px; }
+    #guide ol { margin: 0 0 16px; padding: 14px 18px 14px 40px; background: #fff; border-radius: 16px; }
+    #guide li { margin: 8px 0; }
+    #guide svg { width: 20px; height: 20px; vertical-align: -3px; }
+    #guide .note { font-size: 15px; color: #4A5D4D; }
+    #guide button {
+      width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+      background: #2E7D32; color: #fff; font: inherit; font-weight: bold;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="loading">
+    <img src="icons/Icon-maskable-192.png" alt="">
+    <span>ກຳລັງເປີດ...</span>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <!-- ຄຳແນະນຳ: ສະແດງສະເພາະ iPhone/iPad ທີ່ຍັງບໍ່ໄດ້ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ -->
+  <div id="guide" hidden>
+    <div class="in">
+      <img src="icons/Icon-maskable-192.png" alt="">
+      <h1>ໃສ່ແອັບໃນ iPhone</h1>
+      <p>ເຮັດເທື່ອດຽວ ກ່ອນເລີ່ມຈົດວຽກ:</p>
+      <ol>
+        <li>ກົດປຸ່ມແບ່ງປັນ
+          <svg viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>
+          (Share) ຂອງ Safari</li>
+        <li>ເລືອກ <b>Add to Home Screen</b> (ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ)</li>
+        <li>ກົດ <b>Add</b> ແລ້ວເປີດ My homework ຈາກໜ້າຈໍຫຼັກ</li>
+      </ol>
+      <p class="note">ຖ້າໃຊ້ໃນ Safari ໂດຍບໍ່ເພີ່ມ ວຽກທີ່ຈົດໄວ້ອາດຫາຍເມື່ອບໍ່ໄດ້ເປີດຫຼາຍມື້. ແບບ iPhone ບໍ່ມີການແຈ້ງເຕືອນ.</p>
+      <button type="button" id="guide-close">ລອງໃຊ້ໃນ Safari ກ່ອນ</button>
+    </div>
+  </div>
+
+  <script>
+    // ເອົາໜ້າ "ກຳລັງເປີດ" ອອກ ເມື່ອແອັບພ້ອມ
+    window.addEventListener('flutter-first-frame', function () {
+      document.getElementById('loading').remove();
+    });
+
+    (function () {
+      var ua = navigator.userAgent;
+      var isApple = /iPhone|iPad|iPod/.test(ua) ||
+        (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var isInstalled = navigator.standalone === true ||
+        matchMedia('(display-mode: standalone)').matches;
+      var guide = document.getElementById('guide');
+      guide.hidden = !isApple || isInstalled;
+      document.getElementById('guide-close').onclick = function () {
+        guide.hidden = true;
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

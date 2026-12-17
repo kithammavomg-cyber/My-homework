@@ -16,12 +16,18 @@
 2. ພຣະ ອານຸລັກ ສີປະເສີດ
 3. ພຣະ ກິ ທຳມະວົງ
 
-**ຕິດຕັ້ງແອັບໃນໂທລະສັບ:** [ດາວໂຫຼດ My homework 1.5.1 (APK, 20 MB)](https://github.com/kithammavomg-cyber/My-homework/raw/main/download/my-homework.apk)
+**Android — ຕິດຕັ້ງແອັບໃນໂທລະສັບ:** [ດາວໂຫຼດ My homework 1.5.1 (APK, 20 MB)](https://github.com/kithammavomg-cyber/My-homework/raw/main/download/my-homework.apk)
 
 1. ເປີດລິ້ງໃນໂທລະສັບ Android (64-bit) ແລ້ວລໍຖ້າດາວໂຫຼດ
 2. ກົດເປີດໄຟລ໌ `my-homework.apk`
 3. ຖ້າໂທລະສັບຖາມ ໃຫ້ອະນຸຍາດຕິດຕັ້ງແອັບຈາກແຫຼ່ງນີ້ ແລ້ວກົດ ຕິດຕັ້ງ (Install)
 4. ເປີດແອັບ ແລະ ອະນຸຍາດການແຈ້ງເຕືອນ. ຖ້າແອັບຖາມ ໃຫ້ເປີດສິດ "ໂມງປຸກ ແລະ ການເຕືອນ" ນຳ ເພື່ອໃຫ້ເຕືອນກົງເວລາ
+
+**iPhone — ໃຊ້ແບບເວັບ:** [https://kithammavomg-cyber.github.io/My-homework/](https://kithammavomg-cyber.github.io/My-homework/)
+
+1. ເປີດລິ້ງໃນ Safari
+2. ກົດປຸ່ມແບ່ງປັນ (Share) → Add to Home Screen → Add
+3. ເປີດ My homework ຈາກໜ້າຈໍຫຼັກ (ແບບເວັບບໍ່ມີການແຈ້ງເຕືອນ ແລະ ຕ້ອງມີອິນເຕີເນັດຕອນເປີດ)
 
 **ວິດີໂອນຳສະເໜີ (4:07 ນາທີ):** [ດາວໂຫຼດວິດີໂອ (38 MB)](https://github.com/kithammavomg-cyber/My-homework/raw/main/docs/my-homework-video.mp4)
 
@@ -263,6 +269,12 @@ flutter run
 
 ```bash
 flutter build apk --release
+```
+
+ສ້າງແບບເວັບສຳລັບ iPhone (ເກັບຢູ່ branch `gh-pages`):
+
+```bash
+flutter build web --release --no-web-resources-cdn --base-href /My-homework/
 ```
 
 **ແພັກເກດ (Package) ທີ່ໃຊ້**
