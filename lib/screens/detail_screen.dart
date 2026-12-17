@@ -147,7 +147,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _infoRow(Icons.menu_book, 'ວິຊາ', task.subject),
+                    _infoRow(Icons.checklist, 'ວຽກທີ່ຕ້ອງເຮັດ', task.subject),
                     const Divider(height: 28),
                     _infoRow(
                       Icons.notes,
@@ -159,7 +159,7 @@ class _DetailScreenState extends State<DetailScreen> {
                     const Divider(height: 28),
                     _infoRow(
                       Icons.event,
-                      'ກຳນົດສົ່ງ',
+                      task.isVisit ? 'ເວລານັດ' : 'ກຳນົດສົ່ງ',
                       task.dueDate.isEmpty ? 'ບໍ່ໄດ້ກຳນົດ' : task.dueDate,
                     ),
                   ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'lao_dates.dart';
 import 'screens/home_screen.dart';
 import 'services/reminders.dart';
 import 'theme.dart';
@@ -29,6 +30,7 @@ class TodoApp extends StatelessWidget {
         locale: const Locale('lo'),
         supportedLocales: const [Locale('lo'), Locale('en')],
         localizationsDelegates: const [
+          LaoDatesDelegate(), // ຊື່ເດືອນແບບເຕັມ (ຕ້ອງຢູ່ກ່ອນ)
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,

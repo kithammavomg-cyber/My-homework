@@ -1,7 +1,7 @@
 name: todo_app
 description: "ແອັບບັນທຶກວຽກທີ່ຕ້ອງເຮັດ (Simple To-do List) — ວິທະຍາໄລລາວທັອບ"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.4.1+9
 
 environment:
   sdk: ^3.13.3
@@ -12,6 +12,7 @@ dependencies:
   # ໃຊ້ສຳລັບປະຕິທິນເລືອກວັນທີເປັນພາສາລາວ (ມາພ້ອມ Flutter SDK, ບໍ່ຕ້ອງໃຊ້ອິນເຕີເນັດ)
   flutter_localizations:
     sdk: flutter
+  intl: any # ເວີຊັນຕາມ flutter_localizations
   cupertino_icons: ^1.0.8
   shared_preferences: ^2.5.6
   # ແຈ້ງເຕືອນໃນໂທລະສັບ ກ່ອນຮອດກຳນົດສົ່ງ (ບໍ່ຕ້ອງໃຊ້ອິນເຕີເນັດ)

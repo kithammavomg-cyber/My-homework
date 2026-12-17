@@ -18,7 +18,7 @@ class StatsScreen extends StatelessWidget {
 }
 
 /// ເນື້ອໃນຂອງໜ້າສະຖິຕິ:
-/// ສະຫຼຸບວຽກທີ່ເຮັດແລ້ວ ແຍກຕາມວິຊາ ແລະ ຄວາມສຳຄັນ
+/// ສະຫຼຸບວຽກທີ່ເຮັດແລ້ວ ແຍກຕາມວຽກທີ່ຕ້ອງເຮັດ ແລະ ຄວາມສຳຄັນ
 /// ໃຊ້ StatelessWidget ເພາະພຽງແຕ່ສະແດງຂໍ້ມູນທີ່ສົ່ງມາຈາກໜ້າຫຼັກ
 class StatsView extends StatelessWidget {
   final List<Task> tasks;
@@ -28,32 +28,19 @@ class StatsView extends StatelessWidget {
 
   const StatsView({super.key, required this.tasks, this.today});
 
-  /// ອ່ານວັນທີແບບ dd/MM/yyyy; ຖ້າອ່ານບໍ່ໄດ້ ຄືນ null
-  static DateTime? parseDate(String text) {
-    final parts = text.trim().split('/');
-    if (parts.length != 3) return null;
-    final d = int.tryParse(parts[0]);
-    final m = int.tryParse(parts[1]);
-    final y = int.tryParse(parts[2]);
-    if (d == null || m == null || y == null) return null;
-    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-    return DateTime(y, m, d);
-  }
-
   @override
   Widget build(BuildContext context) {
     final now = today ?? DateTime.now();
-    final startOfToday = DateTime(now.year, now.month, now.day);
 
     final total = tasks.length;
     final done = tasks.where((t) => t.isDone).length;
     final pending = total - done;
     final overdue = tasks.where((t) {
-      final due = parseDate(t.dueDate);
-      return !t.isDone && due != null && due.isBefore(startOfToday);
+      final due = parseDue(t.dueDate);
+      return !t.isDone && due != null && due.isBefore(now);
     }).length;
 
-    // ນັບວຽກຕາມວິຊາ (ສະເພາະວິຊາທີ່ມີວຽກ) ຮຽງຕາມລຳດັບໃນລາຍຊື່ວິຊາ
+    // ນັບຕາມວຽກທີ່ຕ້ອງເຮັດ (ສະເພາະອັນທີ່ມີ) ຮຽງຕາມລຳດັບໃນລາຍການ
     final bySubject = <String, List<Task>>{};
     for (final t in tasks) {
       bySubject.putIfAbsent(t.subject, () => []).add(t);
@@ -94,7 +81,7 @@ class StatsView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              _SectionTitle(icon: Icons.menu_book, text: 'ຕາມວິຊາ'),
+              _SectionTitle(icon: Icons.checklist, text: 'ຕາມວຽກທີ່ຕ້ອງເຮັດ'),
               _Panel(
                 children: [
                   for (final name in subjectNames)
@@ -341,7 +328,7 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// ແຖວຂອງວິຊາ: ຊື່ວິຊາ + ແຖບ + "ເຮັດແລ້ວ/ທັງໝົດ"
+/// ແຖວຂອງວຽກທີ່ຕ້ອງເຮັດ: ຊື່ + ແຖບ + "ເຮັດແລ້ວ/ທັງໝົດ"
 class _ProgressRow extends StatelessWidget {
   final String label;
   final int done;

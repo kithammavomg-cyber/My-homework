@@ -97,6 +97,10 @@ ThemeData buildTheme(Brightness brightness) {
         borderSide: BorderSide(color: border),
       ),
     ),
+    // ຫົວຂໍ້ປະຕິທິນນ້ອຍລົງ ເພື່ອໃຫ້ຊື່ເດືອນເຕັມພໍດີແຖວ
+    datePickerTheme: const DatePickerThemeData(
+      headerHeadlineStyle: TextStyle(fontFamily: 'Phetsarath', fontSize: 24),
+    ),
     // ການປ່ຽນໜ້າແບບເລື່ອນນຸ້ມນວນ ທຸກລະບົບ
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {

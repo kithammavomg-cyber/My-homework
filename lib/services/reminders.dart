@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../models/task.dart' show Task;
+import '../models/task.dart' show Task, parseDue;
 
-/// ແຈ້ງເຕືອນໃນໂທລະສັບ ກ່ອນຮອດກຳນົດສົ່ງວຽກ (ເຮັດວຽກໄດ້ເຖິງວ່າຈະປິດແອັບ)
-/// - ມື້ກ່ອນກຳນົດ ເວລາ 08:00 → "ມື້ອື່ນຕ້ອງສົ່ງ"
-/// - ມື້ກຳນົດ ເວລາ 07:00 → "ມື້ນີ້ຕ້ອງສົ່ງ"
+/// ແຈ້ງເຕືອນໃນໂທລະສັບ (ເຮັດວຽກໄດ້ເຖິງວ່າຈະປິດແອັບ) ມີ 3 ແບບ:
+/// - ວຽກບ້ານ: ມື້ກ່ອນ 08:00, ມື້ກຳນົດ 07:00, ກ່ອນໝົດເວລາ 1 ຊົ່ວໂມງ
+/// - ນັດໝາຍ (ໄປໂຮງໝໍ, ປະຊຸມ, ສອບເສັງ): ແລງກ່ອນ 18:00, ກ່ອນ 1 ຊົ່ວໂມງ, ຮອດເວລານັດ
+/// - ດ່ວນ (ເຫຼືອບໍ່ເກີນ 1 ຊົ່ວໂມງ): ທັນທີທີ່ບັນທຶກ ແລະ ກ່ອນ 10 ນາທີ
 class Reminders {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
@@ -15,6 +17,11 @@ class Reminders {
   // ໃຊ້ໄດ້ສະເພາະ Android (ເວັບ ແລະ Windows ຂ້າມໄປ)
   static bool get _supported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(
@@ -36,58 +43,148 @@ class Reminders {
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         ),
       );
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.requestNotificationsPermission();
+      await _android?.requestNotificationsPermission();
       _ready = true;
     } catch (e) {
       debugPrint('Reminders.init: $e');
     }
   }
 
-  /// ອ່ານວັນທີແບບ 15/12/2026 → DateTime (ຮູບແບບຜິດ → null)
-  static DateTime? parseDate(String text) {
-    final m = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$').firstMatch(text.trim());
-    if (m == null) return null;
-    final d = int.parse(m[1]!), mo = int.parse(m[2]!), y = int.parse(m[3]!);
-    final date = DateTime(y, mo, d);
-    if (date.day != d || date.month != mo) return null; // ເຊັ່ນ 31/02
-    return date;
+  /// ຄວນຖາມສິດ "ໂມງປຸກ ແລະ ການເຕືອນ" ບໍ (ຖາມເທື່ອດຽວ)
+  /// Android 14 ຂຶ້ນໄປ ຕ້ອງອະນຸຍາດກ່ອນ ຈຶ່ງຈະເຕືອນກົງນາທີ
+  static Future<bool> shouldAskExact() async {
+    if (!_ready || await _canBeExact()) return false;
+    const key = 'askedExactAlarm';
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(key) ?? false) return false;
+    await prefs.setBool(key, true);
+    return true;
   }
+
+  /// ເປີດໜ້າຕັ້ງຄ່າໂທລະສັບ ໃຫ້ຜູ້ໃຊ້ອະນຸຍາດ
+  static Future<void> requestExact() async {
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('Reminders.requestExact: $e');
+    }
+  }
+
+  static Future<bool> _canBeExact() async {
+    try {
+      return await _android?.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// ເຫຼືອຈັກນາທີ ຖ້າເປັນວຽກດ່ວນ (ບໍ່ເກີນ 60 ນາທີ); ບໍ່ດ່ວນ → null
+  static int? urgentMinutes(Task task, {DateTime? now}) {
+    final due = parseDue(task.dueDate);
+    if (task.isDone || due == null || !task.dueDate.contains(':')) return null;
+    final left = due.difference(now ?? DateTime.now());
+    if (left <= Duration.zero || left > const Duration(hours: 1)) return null;
+    return (left.inSeconds / 60).ceil();
+  }
+
+  /// ເວລາ ແລະ ຂໍ້ຄວາມແຈ້ງເຕືອນທີ່ຍັງຈະມາຮອດ ຂອງວຽກ 1 ອັນ
+  /// (ວຽກທີ່ເຮັດແລ້ວ ຫຼື ບໍ່ມີກຳນົດ → ບໍ່ເຕືອນ)
+  static List<(DateTime, String)> plansFor(Task task, {DateTime? now}) {
+    final due = parseDue(task.dueDate);
+    if (task.isDone || due == null) return [];
+    final from = now ?? DateTime.now();
+    final isVisit = task.isVisit;
+    final hasTime = task.dueDate.contains(':');
+    final hourBefore = due.subtract(const Duration(hours: 1));
+    // ມື້ກ່ອນກຳນົດ / ມື້ກຳນົດ ຕາມໂມງທີ່ຕ້ອງການ
+    DateTime dayBefore(int hour) =>
+        DateTime(due.year, due.month, due.day - 1, hour);
+    final morning = DateTime(due.year, due.month, due.day, 7);
+
+    final List<(DateTime, String)> plans;
+    if (urgentMinutes(task, now: from) != null) {
+      plans = [
+        (
+          due.subtract(const Duration(minutes: 10)),
+          isVisit
+              ? 'ຟ້າວແດ່! ອີກ 10 ນາທີມີນັດ'
+              : 'ຟ້າວແດ່! ອີກ 10 ນາທີໝົດເວລາສົ່ງ',
+        ),
+        if (isVisit) (due, 'ຮອດເວລານັດແລ້ວ'),
+      ];
+    } else if (isVisit && hasTime) {
+      final clock = task.dueDate.trim().split(' ').last;
+      plans = [
+        (dayBefore(18), 'ມື້ອື່ນມີນັດ $clock'),
+        (hourBefore, 'ອີກ 1 ຊົ່ວໂມງມີນັດ'),
+        (due, 'ຮອດເວລານັດແລ້ວ'),
+      ];
+    } else if (isVisit) {
+      plans = [(dayBefore(18), 'ມື້ອື່ນມີນັດ'), (morning, 'ມື້ນີ້ມີນັດ')];
+    } else {
+      plans = [
+        (dayBefore(8), 'ມື້ອື່ນຕ້ອງສົ່ງ'),
+        // ຖ້າສົ່ງກ່ອນ 09:00 ເຕືອນ 07:00 ຈະຊ້ຳກັບເທື່ອທີ 3 → ເຕືອນແລງກ່ອນແທນ
+        if (due.hour >= 9)
+          (morning, 'ມື້ນີ້ຕ້ອງສົ່ງ')
+        else
+          (dayBefore(20), 'ມື້ອື່ນເຊົ້າຕ້ອງສົ່ງ'),
+        (hourBefore, 'ໃກ້ໝົດເວລາສົ່ງ ອີກ 1 ຊົ່ວໂມງ'),
+      ];
+    }
+    return plans.where((p) => p.$1.isAfter(from)).toList();
+  }
+
+  static String _body(Task task) => task.isVisit
+      ? '${task.subject} · ນັດ ${task.dueDate}'
+      : '${task.subject} · ກຳນົດ ${task.dueDate}';
+
+  /// ເຕືອນທັນທີຫຼັງບັນທຶກ ຖ້າເປັນວຽກດ່ວນ
+  static Future<void> notifyIfUrgent(Task task) async {
+    final minutes = urgentMinutes(task);
+    if (!_ready || minutes == null) return;
+    final what = task.isVisit ? 'ມີນັດ' : 'ໝົດເວລາສົ່ງ';
+    try {
+      await _plugin.show(
+        id: 0,
+        title: 'ດ່ວນ! ອີກ $minutes ນາທີ$what: ${task.title}',
+        body: _body(task),
+        notificationDetails: _details,
+      );
+    } catch (e) {
+      debugPrint('Reminders.notifyIfUrgent: $e');
+    }
+  }
+
+  static Future<void> _queue = Future.value();
 
   /// ລຶບແຈ້ງເຕືອນເກົ່າທັງໝົດ ແລ້ວຕັ້ງໃໝ່ຕາມວຽກທີ່ຍັງບໍ່ແລ້ວ
   /// (ເອີ້ນທຸກເທື່ອທີ່ບັນທຶກວຽກ: ເພີ່ມ, ແກ້ໄຂ, ຕິກແລ້ວ, ລຶບ)
-  static Future<void> sync(List<Task> tasks) async {
-    if (!_ready) return;
+  /// ເຮັດເທື່ອລະອັນຕາມຄິວ ເພື່ອບໍ່ໃຫ້ການຕັ້ງ 2 ເທື່ອປົນກັນ
+  static Future<void> sync(List<Task> tasks) {
+    if (!_ready) return Future.value();
+    final copy = List.of(tasks);
+    return _queue = _queue.then((_) => _scheduleAll(copy));
+  }
+
+  static Future<void> _scheduleAll(List<Task> tasks) async {
     try {
       await _plugin.cancelAll();
-      final now = DateTime.now();
+      final mode = await _canBeExact()
+          ? AndroidScheduleMode.exactAllowWhileIdle
+          : AndroidScheduleMode.inexactAllowWhileIdle;
       var id = 0;
       for (final task in tasks) {
-        if (task.isDone) continue;
-        final due = parseDate(task.dueDate);
-        if (due == null) continue;
-
-        final plans = [
-          (
-            due.subtract(const Duration(days: 1)).add(const Duration(hours: 8)),
-            'ມື້ອື່ນຕ້ອງສົ່ງ: ${task.title}',
-          ),
-          (due.add(const Duration(hours: 7)), 'ມື້ນີ້ຕ້ອງສົ່ງ: ${task.title}'),
-        ];
-        for (final (time, title) in plans) {
+        for (final (time, label) in plansFor(task)) {
           id++;
-          if (!time.isAfter(now)) continue; // ເວລາຜ່ານໄປແລ້ວ
           await _plugin.zonedSchedule(
             id: id,
-            title: title,
-            body: 'ວິຊາ ${task.subject} · ກຳນົດ ${task.dueDate}',
+            title: '$label: ${task.title}',
+            body: _body(task),
             // ແປງເວລາຂອງເຄື່ອງເປັນ UTC ກໍພໍ (ແຈ້ງເທື່ອດຽວ ບໍ່ຊ້ຳ)
             scheduledDate: tz.TZDateTime.from(time, tz.UTC),
             notificationDetails: _details,
-            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            androidScheduleMode: mode,
           );
         }
       }

@@ -84,9 +84,41 @@ class _HomeScreenState extends State<HomeScreen> {
   ];
 
   // ອັບເດດໜ້າຈໍ ແລະ ບັນທຶກລົງເຄື່ອງ
-  void _update(VoidCallback change) {
+  Future<void> _update(VoidCallback change) {
     setState(change);
-    TaskStorage.save(tasks);
+    return TaskStorage.save(tasks);
+  }
+
+  // ຫຼັງເພີ່ມ ຫຼື ປ່ຽນກຳນົດ: ເຕືອນທັນທີຖ້າດ່ວນ ແລະ ຂໍສິດເຕືອນກົງເວລາ
+  Future<void> _afterDueChanged(Task task) async {
+    await Reminders.notifyIfUrgent(task);
+    if (task.dueDate.isEmpty || !await Reminders.shouldAskExact()) return;
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.alarm, size: 40),
+        title: const Text('ໃຫ້ເຕືອນກົງເວລາບໍ?'),
+        content: const Text(
+          'ໂທລະສັບຈະເປີດໜ້າຕັ້ງຄ່າ. ກະລຸນາເປີດສິດ '
+          '"ໂມງປຸກ ແລະ ການເຕືອນ" ໃຫ້ My homework. '
+          'ຖ້າບໍ່ເປີດ ແອັບຍັງເຕືອນຢູ່ ແຕ່ອາດຊ້າ.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('ບໍ່ຕ້ອງ'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('ໄປຕັ້ງຄ່າ'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await Reminders.requestExact();
+    await Reminders.sync(tasks); // ຕັ້ງຄືນໃຫ້ກົງເວລາ
   }
 
   // ນັບວຽກທີ່ຍັງບໍ່ແລ້ວ
@@ -117,13 +149,16 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute(builder: (context) => const AddTaskScreen()),
     );
     if (newTask != null) {
-      _update(() => tasks.insert(0, newTask));
+      final saving = _update(() => tasks.insert(0, newTask));
       _showMessage('ເພີ່ມວຽກ "${newTask.title}" ແລ້ວ', Icons.check_circle);
+      await saving;
+      await _afterDueChanged(newTask);
     }
   }
 
   // ໄປໜ້າລາຍລະອຽດ; ຖ້າກັບມາພ້ອມ 'delete' ໃຫ້ລຶບວຽກອອກ
   Future<void> _openDetail(Task task) async {
+    final before = (task.dueDate, task.subject);
     final result = await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => DetailScreen(task: task)),
@@ -132,7 +167,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _deleteWithUndo(task);
     } else {
       // ອາດມີການແກ້ໄຂ ຫຼື ປ່ຽນສະຖານະໃນໜ້າລາຍລະອຽດ
-      _update(() {});
+      await _update(() {});
+      if (before != (task.dueDate, task.subject)) await _afterDueChanged(task);
     }
   }
 
@@ -352,7 +388,7 @@ class _HomeScreenState extends State<HomeScreen> {
             controller: searchController,
             onChanged: (value) => setState(() => searchText = value),
             decoration: InputDecoration(
-              hintText: 'ຄົ້ນຫາວຽກ, ວິຊາ...',
+              hintText: 'ຄົ້ນຫາວຽກທີ່ຕ້ອງເຮັດ...',
               prefixIcon: const Icon(Icons.search),
               isDense: true,
               suffixIcon: searchText.isEmpty
@@ -647,7 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            // ປ້າຍວິຊາ
+            // ປ້າຍວຽກທີ່ຕ້ອງເຮັດ
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
