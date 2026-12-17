@@ -146,18 +146,19 @@ void main() {
     expect(formatDue(DateTime(2026, 1, 5, 9, 3)), '05/01/2026 09:03');
   });
 
-  test('ແຈ້ງເຕືອນວຽກບ້ານ 3 ເທື່ອ', () {
+  test('ແຈ້ງເຕືອນວຽກບ້ານ 4 ເທື່ອ', () {
     final now = DateTime(2026, 12, 20);
     final task = Task(title: 'ກ', dueDate: '01/01/2027 17:00');
     expect(Reminders.plansFor(task, now: now), [
       (DateTime(2026, 12, 31, 8), 'ມື້ອື່ນຕ້ອງສົ່ງ'),
       (DateTime(2027, 1, 1, 7), 'ມື້ນີ້ຕ້ອງສົ່ງ'),
-      (DateTime(2027, 1, 1, 16), 'ໃກ້ໝົດເວລາສົ່ງ ອີກ 1 ຊົ່ວໂມງ'),
+      (DateTime(2027, 1, 1, 16), 'ໃກ້ໝົດເວລາ ອີກ 1 ຊົ່ວໂມງ'),
+      (DateTime(2027, 1, 1, 17), 'ຮອດເວລາແລ້ວ'),
     ]);
     // ເວລາທີ່ຜ່ານໄປແລ້ວ ບໍ່ນັບ
     expect(
       Reminders.plansFor(task, now: DateTime(2027, 1, 1, 9)),
-      hasLength(1),
+      hasLength(2),
     );
 
     // ກຳນົດສົ່ງເຊົ້າ → ເທື່ອທີ 2 ເຕືອນແລງກ່ອນ
@@ -166,7 +167,15 @@ void main() {
       DateTime(2026, 12, 31, 8),
       DateTime(2026, 12, 31, 20),
       DateTime(2027, 1, 1, 5, 30),
+      DateTime(2027, 1, 1, 6, 30),
     ]);
+
+    // ບໍ່ໄດ້ໃສ່ເວລາ → ບໍ່ເຕືອນຕອນ 23:59
+    task.dueDate = '01/01/2027';
+    expect(
+      Reminders.plansFor(task, now: now).last.$1,
+      DateTime(2027, 1, 1, 22, 59),
+    );
 
     // ເຮັດແລ້ວ ຫຼື ບໍ່ມີກຳນົດ → ບໍ່ເຕືອນ
     task.isDone = true;
@@ -196,7 +205,7 @@ void main() {
       final t = Task(title: 'ກ', subject: subject, dueDate: task.dueDate);
       expect(
         Reminders.plansFor(t, now: now).last.$2,
-        isVisit ? 'ຮອດເວລານັດແລ້ວ' : 'ໃກ້ໝົດເວລາສົ່ງ ອີກ 1 ຊົ່ວໂມງ',
+        isVisit ? 'ຮອດເວລານັດແລ້ວ' : 'ຮອດເວລາແລ້ວ',
       );
     }
     task.dueDate = '18/12/2026'; // ບໍ່ຮູ້ເວລານັດ
@@ -206,7 +215,7 @@ void main() {
     ]);
   });
 
-  test('ແຈ້ງເຕືອນແບບດ່ວນ', () {
+  test('ແຈ້ງເຕືອນເມື່ອໃກ້ເວລາ', () {
     final now = DateTime(2026, 12, 17, 14);
     final task = Task(
       title: 'ໄປຫາໝໍ',
@@ -215,13 +224,23 @@ void main() {
     );
     expect(Reminders.urgentMinutes(task, now: now), 30);
     expect(Reminders.plansFor(task, now: now), [
-      (DateTime(2026, 12, 17, 14, 20), 'ຟ້າວແດ່! ອີກ 10 ນາທີມີນັດ'),
+      (DateTime(2026, 12, 17, 14, 20), 'ອີກ 10 ນາທີມີນັດ'),
       (DateTime(2026, 12, 17, 14, 30), 'ຮອດເວລານັດແລ້ວ'),
+    ]);
+    // ວຽກທົ່ວໄປ ກໍເຕືອນຕອນຮອດເວລາຄືກັນ
+    final pill = Task(
+      title: 'ກິນຢາ',
+      subject: 'ກິນຢາ',
+      dueDate: '17/12/2026 14:30',
+    );
+    expect(Reminders.plansFor(pill, now: now), [
+      (DateTime(2026, 12, 17, 14, 20), 'ອີກ 10 ນາທີໝົດເວລາ'),
+      (DateTime(2026, 12, 17, 14, 30), 'ຮອດເວລາແລ້ວ'),
     ]);
     // ເຫຼືອ 5 ນາທີ → ເຫຼືອແຕ່ຕອນຮອດເວລາ
     task.dueDate = '17/12/2026 14:05';
     expect(Reminders.plansFor(task, now: now), hasLength(1));
-    // 60 ນາທີຍັງດ່ວນ, 61 ນາທີ ຫຼື ກາຍແລ້ວ ບໍ່ດ່ວນ
+    // 60 ນາທີນັບວ່າໃກ້ເວລາ, 61 ນາທີ ຫຼື ກາຍແລ້ວ ບໍ່ນັບ
     task.dueDate = '17/12/2026 15:00';
     expect(Reminders.urgentMinutes(task, now: now), 60);
     task.dueDate = '17/12/2026 15:01';

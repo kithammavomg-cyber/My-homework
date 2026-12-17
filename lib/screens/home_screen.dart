@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return TaskStorage.save(tasks);
   }
 
-  // ຫຼັງເພີ່ມ ຫຼື ປ່ຽນກຳນົດ: ເຕືອນທັນທີຖ້າດ່ວນ ແລະ ຂໍສິດເຕືອນກົງເວລາ
+  // ຫຼັງເພີ່ມ ຫຼື ປ່ຽນກຳນົດ: ເຕືອນທັນທີຖ້າໃກ້ເວລາ ແລະ ຂໍສິດເຕືອນກົງເວລາ
   Future<void> _afterDueChanged(Task task) async {
     await Reminders.notifyIfUrgent(task);
     if (task.dueDate.isEmpty || !await Reminders.shouldAskExact()) return;

@@ -7,9 +7,9 @@ import 'package:timezone/timezone.dart' as tz;
 import '../models/task.dart' show Task, parseDue;
 
 /// ແຈ້ງເຕືອນໃນໂທລະສັບ (ເຮັດວຽກໄດ້ເຖິງວ່າຈະປິດແອັບ) ມີ 3 ແບບ:
-/// - ວຽກບ້ານ: ມື້ກ່ອນ 08:00, ມື້ກຳນົດ 07:00, ກ່ອນໝົດເວລາ 1 ຊົ່ວໂມງ
+/// - ວຽກບ້ານ: ມື້ກ່ອນ 08:00, ມື້ກຳນົດ 07:00, ກ່ອນໝົດເວລາ 1 ຊົ່ວໂມງ, ຮອດເວລາ
 /// - ນັດໝາຍ (ໄປໂຮງໝໍ, ປະຊຸມ, ສອບເສັງ): ແລງກ່ອນ 18:00, ກ່ອນ 1 ຊົ່ວໂມງ, ຮອດເວລານັດ
-/// - ດ່ວນ (ເຫຼືອບໍ່ເກີນ 1 ຊົ່ວໂມງ): ທັນທີທີ່ບັນທຶກ ແລະ ກ່ອນ 10 ນາທີ
+/// - ໃກ້ເວລາ (ເຫຼືອບໍ່ເກີນ 1 ຊົ່ວໂມງ): ທັນທີທີ່ບັນທຶກ, ກ່ອນ 10 ນາທີ, ຮອດເວລາ
 class Reminders {
   static final _plugin = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
@@ -78,7 +78,7 @@ class Reminders {
     }
   }
 
-  /// ເຫຼືອຈັກນາທີ ຖ້າເປັນວຽກດ່ວນ (ບໍ່ເກີນ 60 ນາທີ); ບໍ່ດ່ວນ → null
+  /// ເຫຼືອຈັກນາທີ ຖ້າໃກ້ເວລາແລ້ວ (ບໍ່ເກີນ 60 ນາທີ); ຖ້າຍັງບໍ່ໃກ້ → null
   static int? urgentMinutes(Task task, {DateTime? now}) {
     final due = parseDue(task.dueDate);
     if (task.isDone || due == null || !task.dueDate.contains(':')) return null;
@@ -106,11 +106,9 @@ class Reminders {
       plans = [
         (
           due.subtract(const Duration(minutes: 10)),
-          isVisit
-              ? 'ຟ້າວແດ່! ອີກ 10 ນາທີມີນັດ'
-              : 'ຟ້າວແດ່! ອີກ 10 ນາທີໝົດເວລາສົ່ງ',
+          isVisit ? 'ອີກ 10 ນາທີມີນັດ' : 'ອີກ 10 ນາທີໝົດເວລາ',
         ),
-        if (isVisit) (due, 'ຮອດເວລານັດແລ້ວ'),
+        (due, isVisit ? 'ຮອດເວລານັດແລ້ວ' : 'ຮອດເວລາແລ້ວ'),
       ];
     } else if (isVisit && hasTime) {
       final clock = task.dueDate.trim().split(' ').last;
@@ -129,7 +127,9 @@ class Reminders {
           (morning, 'ມື້ນີ້ຕ້ອງສົ່ງ')
         else
           (dayBefore(20), 'ມື້ອື່ນເຊົ້າຕ້ອງສົ່ງ'),
-        (hourBefore, 'ໃກ້ໝົດເວລາສົ່ງ ອີກ 1 ຊົ່ວໂມງ'),
+        (hourBefore, 'ໃກ້ໝົດເວລາ ອີກ 1 ຊົ່ວໂມງ'),
+        // ບໍ່ໄດ້ໃສ່ເວລາ = 23:59 → ບໍ່ຕ້ອງເຕືອນຕອນທ່ຽງຄືນ
+        if (hasTime) (due, 'ຮອດເວລາແລ້ວ'),
       ];
     }
     return plans.where((p) => p.$1.isAfter(from)).toList();
@@ -139,15 +139,15 @@ class Reminders {
       ? '${task.subject} · ນັດ ${task.dueDate}'
       : '${task.subject} · ກຳນົດ ${task.dueDate}';
 
-  /// ເຕືອນທັນທີຫຼັງບັນທຶກ ຖ້າເປັນວຽກດ່ວນ
+  /// ເຕືອນທັນທີຫຼັງບັນທຶກ ຖ້າໃກ້ເວລາແລ້ວ
   static Future<void> notifyIfUrgent(Task task) async {
     final minutes = urgentMinutes(task);
     if (!_ready || minutes == null) return;
-    final what = task.isVisit ? 'ມີນັດ' : 'ໝົດເວລາສົ່ງ';
+    final what = task.isVisit ? 'ມີນັດ' : 'ໝົດເວລາ';
     try {
       await _plugin.show(
         id: 0,
-        title: 'ດ່ວນ! ອີກ $minutes ນາທີ$what: ${task.title}',
+        title: 'ອີກ $minutes ນາທີ$what: ${task.title}',
         body: _body(task),
         notificationDetails: _details,
       );
